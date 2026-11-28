@@ -13,35 +13,88 @@ const bio = personal.bio[lang];
 const role = personal.role[lang];
 ---
 
-<section class="min-h-screen flex items-center justify-center text-center px-6 pt-24 pb-16">
-  <div class="max-w-3xl mx-auto">
+<section class="hero relative min-h-screen flex items-center px-6 pt-24 pb-16">
+  <!-- Out of season: one centred column. In season (html.xmas): text + tree window side by side on large screens. -->
+  <div class="hero-grid w-full mx-auto">
 
-    <!-- Badge -->
-    <div class="anim-1 inline-flex items-center gap-2 mono text-xs px-4 py-2 rounded-full mb-8"
-      style="background: var(--cyan-dim); border: 1px solid var(--cyan-border); color: var(--cyan);">
-      <span class="pulse-dot"></span>
-      {t("hero.badge")}
+    <div class="hero-text text-center">
+      <!-- Badge -->
+      <div class="anim-1 inline-flex items-center gap-2 mono text-xs px-4 py-2 rounded-full mb-8"
+        style="background: var(--cyan-dim); border: 1px solid var(--cyan-border); color: var(--cyan);">
+        <span class="pulse-dot"></span>
+        {t("hero.badge")}
+      </div>
+
+      <!-- Heading -->
+      <h1 class="anim-2 font-bold tracking-tight leading-tight mb-6">
+        <span class="block mb-3 font-medium" style="font-size: clamp(1.1rem, 2vw, 1.35rem); color: var(--muted); letter-spacing: -0.01em;">
+          {t("hero.greeting")}
+        </span>
+        <span class="hero-name block" style="letter-spacing: -0.03em; color: var(--cyan);">
+          {personal.fullName}
+        </span>
+        <span class="block mt-2" style="font-size: clamp(1.6rem, 3.6vw, 2.6rem); letter-spacing: -0.02em; color: var(--text);">
+          {role}
+        </span>
+      </h1>
+
+      <!-- Bio -->
+      <p class="hero-bio anim-3 text-base md:text-lg mb-10 mx-auto max-w-xl leading-relaxed"
+        style="color: var(--muted);">
+        {bio}
+      </p>
+
+      <!-- CTAs -->
+      <div class="hero-ctas anim-4 flex gap-4 justify-center flex-wrap">
+        <a href={`${base}/#projects`} class="btn-primary">{t("hero.cta.primary")}</a>
+        <a href={`${base}/#contact`} class="btn-secondary">{t("hero.cta.secondary")}</a>
+      </div>
     </div>
 
-    <!-- Heading -->
-    <h1 class="anim-2 font-bold tracking-tight leading-tight mb-6"
-      style="font-size: clamp(2.8rem, 6vw, 4.8rem); letter-spacing: -0.03em;">
-      {t("hero.greeting")} <span style="color: var(--cyan);">{personal.name}</span>
-      <br />
-      <span style="color: var(--text);">{role}</span>
-    </h1>
-
-    <!-- Bio -->
-    <p class="anim-3 text-base md:text-lg mb-10 mx-auto max-w-xl leading-relaxed"
-      style="color: var(--muted);">
-      {bio}
-    </p>
-
-    <!-- CTAs -->
-    <div class="anim-4 flex gap-4 justify-center flex-wrap">
-      <a href={`${base}/#projects`} class="btn-primary">{t("hero.cta.primary")}</a>
-      <a href={`${base}/#contact`} class="btn-secondary">{t("hero.cta.secondary")}</a>
-    </div>
+    <!-- Seasonal: rotating ASCII tree in a terminal window (see Seasonal/christmas.astro) -->
+    <figure class="xmas-only xmas-fade xmas-window glass rounded-2xl overflow-hidden" aria-hidden="true">
+      <div class="flex items-center gap-1.5 px-4 h-9" style="background: rgba(0,0,0,0.35); border-bottom: 1px solid var(--border);">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
+        <span class="mono text-xs ml-3" style="color: var(--muted);">~/holidays — tree.sh</span>
+      </div>
+      <pre id="xmas-tree" class="xmas-tree px-6 pt-6 pb-2"></pre>
+      <figcaption class="mono text-xs px-6 pb-5 pt-2" style="color: var(--muted);">
+        <span style="color: var(--cyan);">$</span> echo "{t("xmas.greeting")}"
+        <span class="block mt-1" style="color: var(--text);">{t("xmas.greeting")} ✦</span>
+      </figcaption>
+    </figure>
 
   </div>
 </section>
+
+<style>
+  .hero-grid {
+    max-width: 48rem;
+  }
+  .hero-name {
+    font-size: clamp(2.3rem, 5.6vw, 4.4rem);
+  }
+
+  /* Tree window: centred under the CTAs on small screens */
+  .xmas-window {
+    width: fit-content;
+    margin: 3.5rem auto 0;
+  }
+
+  @media (min-width: 1024px) {
+    :global(html.xmas) .hero-grid {
+      max-width: 72rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 4rem;
+    }
+    :global(html.xmas) .hero-text { text-align: left; }
+    :global(html.xmas) .hero-bio { margin-left: 0; }
+    :global(html.xmas) .hero-ctas { justify-content: flex-start; }
+    :global(html.xmas) .hero-name { font-size: clamp(2.6rem, 4.6vw, 4rem); }
+    :global(html.xmas) .xmas-window { margin: 0; }
+  }
+</style>

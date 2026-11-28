@@ -1,7 +1,7 @@
 ---
 import { useTranslations, type Lang } from "../../i18n/index";
 import { projects } from "../../assets/js/data";
-import ProjectCard from "./ProjectCard.astro";
+import FeaturedProject from "./FeaturedProject.astro";
 
 interface Props {
   lang: Lang;
@@ -21,15 +21,10 @@ const t = useTranslations(lang);
     <p class="mb-12 text-sm max-w-md" style="color: var(--muted);">{t("projects.sub")}</p>
   </div>
 
-  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <!-- Every project uses the same alternating layout; `featured` only adds the label -->
+  <div class="space-y-8">
     {projects.map((project, i) => (
-      <ProjectCard
-        project={project}
-        lang={lang}
-        index={i}
-        githubLabel={t("projects.github")}
-        liveLabel={t("projects.live")}
-      />
+      <FeaturedProject project={project} lang={lang} index={i} />
     ))}
   </div>
 

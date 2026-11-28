@@ -1,5 +1,6 @@
 ---
-import { useTranslations, type Lang } from "../../i18n/index";
+import { localeBase, useTranslations, type Lang } from "../../i18n/index";
+import { personal } from "../../assets/js/data";
 
 interface Props {
   lang: Lang;
@@ -8,11 +9,9 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const base = lang === "es" ? "/es" : "";
-const otherLang = lang === "en" ? "es" : "en";
-const otherLangUrl = lang === "en" ? "/es" : "/";
-const cvUrl = lang === "es"
-  ? "/CV-Leroy-Jeanpierre-Perryman-es.pdf"
-  : "/CV-Leroy-Jeanpierre-Perryman-en.pdf";
+const otherLang: Lang = lang === "en" ? "es" : "en";
+const otherLangUrl = localeBase[otherLang];
+const cvUrl = personal.cv[lang];
 ---
 
 <header
@@ -28,6 +27,7 @@ const cvUrl = lang === "es"
   <!-- Desktop nav -->
   <nav class="hidden md:flex items-center gap-8">
     <a href={`${base}/#about`} class="nav-link text-sm" style="color: var(--muted);">{t("nav.about")}</a>
+    <a href={`${base}/#experience`} class="nav-link text-sm" style="color: var(--muted);">{t("nav.experience")}</a>
     <a href={`${base}/#skills`} class="nav-link text-sm" style="color: var(--muted);">{t("nav.skills")}</a>
     <a href={`${base}/#projects`} class="nav-link text-sm" style="color: var(--muted);">{t("nav.projects")}</a>
     <a href={`${base}/#contact`} class="nav-link text-sm" style="color: var(--muted);">{t("nav.contact")}</a>
@@ -38,6 +38,9 @@ const cvUrl = lang === "es"
     <!-- Lang toggle -->
     <a
       href={otherLangUrl}
+      hreflang={otherLang}
+      lang={otherLang}
+      aria-label={t("nav.lang")}
       class="mono text-xs px-3 py-1.5 rounded-md transition-all duration-200"
       style="background: var(--surface); border: 1px solid var(--border); color: var(--muted);"
     >
@@ -69,7 +72,16 @@ const cvUrl = lang === "es"
     </a>
 
     <!-- Mobile burger -->
-    <button id="burger" class="md:hidden flex flex-col gap-1.5 p-1" aria-label="Menu">
+    <button
+      id="burger"
+      type="button"
+      class="md:hidden flex flex-col gap-1.5 p-2"
+      aria-label={t("nav.menu.open")}
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-label-open={t("nav.menu.open")}
+      data-label-close={t("nav.menu.close")}
+    >
       <span class="burger-line block w-5 h-0.5 rounded transition-all duration-300" style="background: var(--text);"></span>
       <span class="burger-line block w-5 h-0.5 rounded transition-all duration-300" style="background: var(--text);"></span>
       <span class="burger-line block w-5 h-0.5 rounded transition-all duration-300" style="background: var(--text);"></span>
@@ -80,10 +92,11 @@ const cvUrl = lang === "es"
 <!-- Mobile menu -->
 <div
   id="mobile-menu"
-  class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 text-xl font-medium transition-all duration-300"
-  style="background: rgba(8,12,16,0.97); backdrop-filter: blur(20px); opacity: 0; pointer-events: none;"
+  class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 text-xl font-medium md:hidden"
+  style="background: rgba(8,12,16,0.97); backdrop-filter: blur(20px);"
 >
   <a href={`${base}/#about`} class="mobile-link" style="color: var(--muted);">{t("nav.about")}</a>
+  <a href={`${base}/#experience`} class="mobile-link" style="color: var(--muted);">{t("nav.experience")}</a>
   <a href={`${base}/#skills`} class="mobile-link" style="color: var(--muted);">{t("nav.skills")}</a>
   <a href={`${base}/#projects`} class="mobile-link" style="color: var(--muted);">{t("nav.projects")}</a>
   <a href={`${base}/#contact`} class="mobile-link" style="color: var(--muted);">{t("nav.contact")}</a>
@@ -113,6 +126,18 @@ const cvUrl = lang === "es"
   .mobile-link { transition: color 0.2s; }
   .mobile-link:hover { color: var(--cyan) !important; }
 
+  /* Closed menu: visibility:hidden removes its links from the tab order and the accessibility tree */
+  #mobile-menu {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0s linear 0.3s;
+  }
+  #mobile-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s, visibility 0s;
+  }
+
   #navbar.scrolled {
     background: rgba(8,12,16,0.85) !important;
     backdrop-filter: blur(20px) !important;
@@ -124,9 +149,8 @@ const cvUrl = lang === "es"
   // Navbar scroll effect
   const navbar = document.getElementById("navbar");
   window.addEventListener("scroll", () => {
-    if (window.scrollY > 40) navbar?.classList.add("scrolled");
-    else navbar?.classList.remove("scrolled");
-  });
+    navbar?.classList.toggle("scrolled", window.scrollY > 40);
+  }, { passive: true });
 
   // Mobile menu
   const burger = document.getElementById("burger");
@@ -134,15 +158,31 @@ const cvUrl = lang === "es"
   const mobileLinks = document.querySelectorAll(".mobile-link, #mobile-menu .btn-primary");
   let open = false;
 
-  function toggleMenu() {
-    open = !open;
-    if (mobileMenu) {
-      mobileMenu.style.opacity = open ? "1" : "0";
-      mobileMenu.style.pointerEvents = open ? "auto" : "none";
-    }
+  function setMenu(next: boolean, restoreFocus = false) {
+    open = next;
+    mobileMenu?.classList.toggle("open", open);
+    burger?.setAttribute("aria-expanded", String(open));
+    burger?.setAttribute("aria-label", (open ? burger.dataset.labelClose : burger.dataset.labelOpen) ?? "Menu");
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) mobileMenu?.querySelector<HTMLElement>("a")?.focus();
+    else if (restoreFocus) burger?.focus();
   }
 
-  burger?.addEventListener("click", toggleMenu);
-  mobileLinks.forEach((l) => l.addEventListener("click", () => { if (open) toggleMenu(); }));
+  burger?.addEventListener("click", () => setMenu(!open, true));
+  mobileLinks.forEach((l) => l.addEventListener("click", () => { if (open) setMenu(false); }));
+  document.addEventListener("keydown", (e) => {
+    if (!open) return;
+    if (e.key === "Escape") return setMenu(false, true);
+    if (e.key !== "Tab" || !burger || !mobileMenu) return;
+    // Keep focus inside the open menu (burger acts as its close button)
+    const items = [burger, ...mobileMenu.querySelectorAll<HTMLElement>("a")];
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // Close if the viewport grows past the mobile breakpoint while open
+  window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+    if (e.matches && open) setMenu(false);
+  });
 </script>

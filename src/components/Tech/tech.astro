@@ -28,7 +28,7 @@ const t = useTranslations(lang);
         onmouseover="this.style.borderColor='var(--cyan-border)'; this.style.color='var(--cyan)'; this.style.boxShadow='0 0 20px rgba(0,245,212,0.08)';"
         onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text)'; this.style.boxShadow='none';"
       >
-        <img src={tech.icon} alt={tech.name} class="w-5 h-5 object-contain" />
+        <img src={tech.icon} alt="" width="20" height="20" loading="lazy" decoding="async" class="w-5 h-5 object-contain" />
         {tech.name}
       </div>
     ))}
