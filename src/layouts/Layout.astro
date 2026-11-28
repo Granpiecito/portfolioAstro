@@ -2,15 +2,25 @@
 import "../assets/css/global.css";
 import Navbar from "../components/Navbar/navbar.astro";
 import Footer from "../components/Footer/footer.astro";
-import { getLangFromUrl } from "../i18n/index";
+import SEO from "../components/SEO/seo.astro";
+import Christmas from "../components/Seasonal/christmas.astro";
+import { getLangFromUrl, useTranslations, type Lang } from "../i18n/index";
 
 interface Props {
   title?: string;
   description?: string;
+  alternates?: Partial<Record<Lang, string>>;
+  noindex?: boolean;
 }
 
-const { title = "JeanDev — Full Stack Developer", description = "Portfolio of Leroy Perryman, Full Stack Developer specialized in backend development." } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const {
+  title = t("meta.title"),
+  description = t("meta.description"),
+  alternates,
+  noindex = false,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -18,31 +28,51 @@ const lang = getLangFromUrl(Astro.url);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
+    <!-- Runs before paint: `js` gates scroll-reveal hiding; `xmas` enables the
+         seasonal decoration (Nov 25 – Jan 6, or force with ?xmas=1 / ?xmas=0) -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        var d = new Date(), m = d.getMonth(), day = d.getDate();
+        var force = new URLSearchParams(location.search).get("xmas");
+        var season = (m === 10 && day >= 25) || m === 11 || (m === 0 && day <= 6);
+        if (force === "1" || (force !== "0" && season)) root.classList.add("xmas");
+      })();
+    </script>
+    <SEO lang={lang} title={title} description={description} alternates={alternates} noindex={noindex} />
     <link rel="icon" type="image/svg+xml" href="/Logo/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <title>{title}</title>
   </head>
   <body>
+    <a href="#main" class="skip-link">{t("nav.skip")}</a>
     <Navbar lang={lang} />
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer lang={lang} />
+    <Christmas />
     <script>
-      // Scroll reveal
+      // Scroll reveal (skipped entirely when the user prefers reduced motion; CSS shows everything)
       const reveals = document.querySelectorAll(".reveal");
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) e.target.classList.add("visible");
-          });
-        },
-        { threshold: 0.1 }
-      );
-      reveals.forEach((r) => observer.observe(r));
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+        reveals.forEach((r) => r.classList.add("visible"));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("visible");
+                observer.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        reveals.forEach((r) => observer.observe(r));
+      }
     </script>
   </body>
 </html>

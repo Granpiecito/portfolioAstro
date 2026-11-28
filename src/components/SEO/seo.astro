@@ -1,0 +1,109 @@
+---
+import { languages, localeBase, useTranslations, type Lang } from "../../i18n/index";
+import { personal, seo } from "../../assets/js/data";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page in the other locales; defaults to each locale's home. */
+  alternates?: Partial<Record<Lang, string>>;
+  noindex?: boolean;
+}
+
+const { lang, title, description, alternates = {}, noindex = false } = Astro.props;
+const t = useTranslations(lang);
+
+const site = Astro.site ?? new URL("https://ljean.is-a.dev");
+const abs = (path: string) => new URL(path, site).href;
+
+const canonical = abs(Astro.url.pathname);
+const langs = Object.keys(languages) as Lang[];
+const altHref = (l: Lang) => abs(alternates[l] ?? localeBase[l]);
+const ogImage = abs(seo.ogImage);
+const otherOgLocales = langs.filter((l) => l !== lang).map((l) => useTranslations(l)("meta.ogLocale"));
+
+const personId = abs("/#person");
+const websiteId = abs("/#website");
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: abs("/"),
+      name: personal.fullName,
+      inLanguage: langs,
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${canonical}#profilepage`,
+      url: canonical,
+      name: title,
+      inLanguage: lang,
+      isPartOf: { "@id": websiteId },
+      mainEntity: { "@id": personId },
+      dateModified: new Date().toISOString(),
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: personal.fullName,
+      givenName: personal.givenName,
+      familyName: personal.familyName,
+      alternateName: personal.alternateNames,
+      jobTitle: t("meta.jobTitle"),
+      description: personal.bio[lang],
+      url: abs("/"),
+      email: `mailto:${personal.email}`,
+      sameAs: [personal.github, personal.linkedin],
+      knowsAbout: personal.knowsAbout,
+      knowsLanguage: ["es", "en"],
+      address: { "@type": "PostalAddress", addressLocality: "Managua", addressCountry: personal.country },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Universidad Nacional de Ingeniería",
+        alternateName: "UNI",
+        url: "https://www.uni.edu.ni/",
+      },
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+
+{!noindex && langs.map((l) => <link rel="alternate" hreflang={l} href={altHref(l)} />)}
+{!noindex && <link rel="alternate" hreflang="x-default" href={altHref("en")} />}
+
+<meta name="author" content={personal.fullName} />
+<meta name="theme-color" content="#080c10" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="profile" />
+<meta property="og:site_name" content={personal.fullName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${personal.fullName} — ${t("meta.jobTitle")}`} />
+<meta property="og:locale" content={t("meta.ogLocale")} />
+{otherOgLocales.map((l) => <meta property="og:locale:alternate" content={l} />)}
+<meta property="profile:first_name" content={personal.givenName} />
+<meta property="profile:last_name" content={personal.familyName} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{seo.googleSiteVerification && <meta name="google-site-verification" content={seo.googleSiteVerification} />}
+
+{!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

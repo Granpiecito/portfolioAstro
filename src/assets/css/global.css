@@ -139,16 +139,46 @@ body::after {
   }
 }
 
-/* ─── Scroll Reveal ─── */
-.reveal {
+/* ─── Scroll Reveal ───
+   Only hidden when JS runs (html.js is set inline in <head>),
+   so content is never invisible if scripts fail or are disabled. */
+.js .reveal {
   opacity: 0;
   transform: translateY(22px);
   transition: opacity 0.65s ease, transform 0.65s ease;
 }
 
-.reveal.visible {
+.js .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* ─── Skip link ─── */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  background: var(--cyan);
+  color: var(--bg);
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ─── Visible keyboard focus ─── */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* ─── Pulse dot ─── */
@@ -176,3 +206,28 @@ body::after {
 .anim-2 { animation: fadeUp 0.6s 0.1s ease both; }
 .anim-3 { animation: fadeUp 0.6s 0.2s ease both; }
 .anim-4 { animation: fadeUp 0.6s 0.3s ease both; }
+
+/* ─── Reduced motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .glass-hover:hover,
+  .btn-primary:hover {
+    transform: none;
+  }
+}

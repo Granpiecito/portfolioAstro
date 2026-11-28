@@ -13,7 +13,18 @@ const t = useTranslations(lang);
 <footer class="py-8 px-6 text-center text-sm" style="border-top: 1px solid var(--border); color: var(--muted);">
   <p>
     © {new Date().getFullYear()}
-    <span style="color: var(--cyan);">{personal.alias}</span>
+    <span style="color: var(--cyan);">{personal.fullName}</span>
     · {t("footer.crafted")}
   </p>
+  <p class="mt-2 flex justify-center gap-4">
+    <a href={personal.github} target="_blank" rel="noopener me" class="footer-link">GitHub</a>
+    <a href={personal.linkedin} target="_blank" rel="noopener me" class="footer-link">LinkedIn</a>
+    <a href={`mailto:${personal.email}`} class="footer-link">Email</a>
+  </p>
 </footer>
+
+<style>
+  .footer-link { transition: color 0.2s; }
+  .footer-link:hover,
+  .footer-link:focus-visible { color: var(--cyan); }
+</style>

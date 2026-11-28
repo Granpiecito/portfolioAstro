@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { useTranslations, ui } from "../i18n/index";
+import { personal } from "../assets/js/data";
+
+// Static 404 is served for every locale, so show both languages.
+const en = useTranslations("en");
+const es = useTranslations("es");
+---
+
+<Layout title={`404 — ${en("404.title")} | ${personal.fullName}`} description={en("404.text")} noindex>
+  <section class="min-h-screen flex items-center justify-center text-center px-6 pt-24 pb-16">
+    <div class="max-w-xl mx-auto">
+      <p class="mono mb-4" style="color: var(--cyan); font-size: 0.85rem; letter-spacing: 0.1em;">404</p>
+      <h1 class="font-bold mb-4" style="font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.02em;">{en("404.title")}</h1>
+      <p class="mb-2" style="color: var(--muted);">{en("404.text")}</p>
+      <p class="mb-10 text-sm" lang="es" style="color: var(--muted);">{ui.es["404.title"]} — {es("404.text")}</p>
+      <div class="flex gap-4 justify-center flex-wrap">
+        <a href="/" class="btn-primary">{en("404.back")}</a>
+        <a href="/es/" class="btn-secondary" lang="es" hreflang="es">{es("404.back")}</a>
+      </div>
+    </div>
+  </section>
+</Layout>
