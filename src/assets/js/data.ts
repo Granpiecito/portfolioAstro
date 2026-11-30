@@ -731,8 +731,8 @@ export interface ExperienceItem {
 // Newest first. Source: CV (2026).
 export const experience: ExperienceItem[] = [
   {
-    company: "SOLARSYS",
-    companyNote: { en: "Outsourcing", es: "Outsourcing" },
+    company: "GAGUSO S.A.",
+    companyNote: { en: "outsourcing for SOLARSYS", es: "outsourcing para SOLARSYS" },
     role: { en: "Python Developer", es: "Desarrollador Python" },
     type: { en: "Project contract", es: "Contrato por proyecto" },
     start: "2026-01",
@@ -854,11 +854,11 @@ export const experience: ExperienceItem[] = [
     location: "Managua, Nicaragua",
     points: {
       en: [
-        "Systems Engineering degree conferred in November 2026 and published in La Gaceta, Diario Oficial.",
+        "Systems Engineering degree conferred in November 2026.",
         "Coursework completed in December 2023.",
       ],
       es: [
-        "Título de Ingeniero en Sistemas otorgado en noviembre de 2026 y publicado en La Gaceta, Diario Oficial.",
+        "Título de Ingeniero en Sistemas otorgado en noviembre de 2026.",
         "Egresado en diciembre de 2023.",
       ],
     },
